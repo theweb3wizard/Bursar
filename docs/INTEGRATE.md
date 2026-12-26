@@ -29,7 +29,8 @@ npm install viem
 ```
 
 ```js
-import { bursarPaywall } from './wrap.js'; // copy these two files in
+// Copy sdk/src/ together, including memo.js and receipt.js.
+import { bursarPaywall } from './wrap.js';
 import { verifyPayment } from './verify.js';
 
 app.get('/api/your-thing',
@@ -38,7 +39,7 @@ app.get('/api/your-thing',
     token: '0x20c0000000000000000000000000000000000000', // test pathUSD
     price: 10000n,                                       // $0.01
     verifyPayment: (invoiceId, txHash) =>
-      verifyPayment({ token: '0x20c0...0000', merchant: 'YOUR_ADDRESS', invoiceId, txHash, minAmount: 10000n }),
+      verifyPayment({ token: '0x20c0000000000000000000000000000000000000', merchant: 'YOUR_ADDRESS', invoiceId, txHash, minAmount: 10000n }),
   }),
   (req, res) => res.json(yourData()));
 ```
