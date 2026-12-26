@@ -4,7 +4,8 @@
     "description":  "Invoicing and receivables for AI-agent commerce on Tempo",
     "main":  "index.js",
     "scripts":  {
-                    "test":  "echo \"Error: no test specified\" \u0026\u0026 exit 1"
+                    "test":  "node --test test/*.test.js",
+                    "demo:offline":  "node examples/offline.mjs"
                 },
     "keywords":  [
 

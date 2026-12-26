@@ -14,7 +14,7 @@ settled on [Tempo](https://tempo.xyz) (chain 4217) via the Machine Payments Prot
 
 *Built for the Colosseum Crypto World's Fair hackathon — Tempo track.*
 
-[Live dashboard](#links) · [Run it](#run-it-testnet) · [How a sale happens](#how-a-sale-happens) · [Privacy](#privacy-honestly) · [Deep explainer](docs/BURSAR_EXPLAINED.md)
+[Live dashboard](#links) · [Offline demo](#check-a-receipt-offline) · [Testnet](#run-it-testnet) · [How a sale happens](#how-a-sale-happens) · [Privacy](#privacy-honestly) · [Deep explainer](docs/BURSAR_EXPLAINED.md)
 
 </div>
 
@@ -51,6 +51,42 @@ view-key CSV export. See [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
 | `docs/` | `INTEGRATE.md` (5-min merchant guide), `THREAT_MODEL.md` |
 
 ---
+
+## Check a receipt offline
+
+A transaction hash tells you which transaction to look up. Did it pay **this
+merchant for this invoice**? The SDK checks for a successful receipt with a
+single matching `TransferWithMemo` log. The token contract, recipient and memo
+must match, and the amount must meet the invoice price in integer base units.
+
+```bash
+cd sdk
+npm ci                  # install locked dependencies once
+npm test
+npm run demo:offline
+```
+
+Tested with Node.js 24. After installation both commands run without a wallet,
+key or RPC connection. The [demo](sdk/examples/offline.mjs) uses the SDK's
+`billEndpoint` middleware on loopback and looks up synthetic receipts in memory.
+Each run issues a fresh invoice memo.
+
+```text
+402 | 10000 base units | open | memo <invoice ID>
+402 | wrong merchant | still open
+200 | matching receipt | 1 paid invoice
+200 | same receipt again | 1 paid invoice
+```
+
+A verified retry can retrieve the response again. The in-memory ledger marks
+the invoice paid once, but `onPaid` runs on each verified access to build the
+response. Keep one-time fulfillment separate and deduplicate it by invoice ID.
+
+For live verification, use `verifyPayment` with the merchant and minimum amount.
+It fetches the receipt from Tempo Moderato. Never trust a receipt object supplied
+by a buyer. The offline checks cover SDK behavior only. They do not verify the
+deployed dashboard or a live transfer. A matching transfer cannot establish
+service delivery or quality. Disputes still need human review.
 
 ## Run it (testnet)
 
