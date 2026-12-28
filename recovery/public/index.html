@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bursar • Purchase recovery lab</title>
+    <meta
+      name="description"
+      content="Rehearse lost responses, late settlement and uncertain fulfillment in AI agent purchases."
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <strong><b>◩</b> Bursar</strong>
+      <nav>
+        <button id="lab" aria-pressed="true">Failure lab</button
+        ><button id="ops" hidden>Local cases</button>
+      </nav>
+      <a href="https://github.com/theweb3wizard/Bursar">Source</a>
+    </header>
+    <main>
+      <section id="intro">
+        <small>BURSAR / PURCHASE RELIABILITY</small>
+        <h1>Paid. Then the connection dropped.</h1>
+        <p>
+          Would your agent pay again? Break the handoff and inspect what the
+          merchant can actually recover.
+        </p>
+      </section>
+      <form hidden>
+        <label
+          >Local reader token
+          <input type="password" autocomplete="off" required
+        /></label>
+        <button>Load cases</button>
+        <button type="button" id="clear">Disconnect</button>
+      </form>
+      <div class="grid">
+        <aside>
+          <small id="kind">SYNTHETIC CASES</small>
+          <div id="cases"></div>
+        </aside>
+        <article>
+          <div class="row">
+            <small id="ref"></small><span id="badge"></span>
+          </div>
+          <h2 id="title"></h2>
+          <p id="detail"></p>
+          <div id="track"></div>
+          <div class="decision" aria-live="polite">
+            <small>SAFE NEXT STEP</small>
+            <h3 id="next"></h3>
+          </div>
+          <div class="row">
+            <button id="step">Advance →</button><button id="reset">Reset</button
+            ><button id="export">Save report ↓</button>
+          </div>
+        </article>
+        <section class="history">
+          <small>CASE HISTORY</small>
+          <ol></ol>
+          <p id="note"></p>
+        </section>
+      </div>
+      <footer>
+        Built by
+        <a href="https://www.theweb3wizard.xyz/">Khalid | The Web3 Wizard</a> ·
+        No signing or payment execution
+      </footer>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

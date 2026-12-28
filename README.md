@@ -1,4 +1,23 @@
-# Bursar | HTTP 402 and stablecoin payment verification for AI agents on Tempo
+# Bursar | Recovery for AI agent purchases
+
+An agent pays for a report. The connection drops. The payment is visible, but did the merchant finish the report? Paying again could buy the same work twice.
+
+I built [Bursar Recovery](recovery/README.md) to keep a record of what happened between the payment and the result. It lets a merchant admit one worker for a purchase, look up the original output after a restart and flag uncertain work for human review. It runs locally with SQLite. It cannot sign payments or issue refunds.
+
+[Open the standalone lab file](recovery/bursar-lab.html), choose **Download raw file** on GitHub and open it in your browser. No installation is needed for the lab. To reproduce the integration test and rebuild the lab locally:
+
+```sh
+cd recovery
+npm ci --ignore-scripts
+npm run demo
+node standalone.js
+```
+
+Use Node.js 24. Open `recovery/bursar-lab.html` to step through seven synthetic failures in your browser. The [walkthrough](recovery/README.md) covers the operator console, local SDK, CLI and read-only MCP tool. The [case study](recovery/CASE.md) shows what the restart test proves. [Design and trust boundaries](recovery/DESIGN.md) cover the narrow Tempo testnet and MPP support.
+
+**The rest of this page documents the original invoice prototype.** It uses in-memory state. Its buyer examples can sign and send transactions and pass input to a shell. Use the recovery directory above for the new, read-only payment path. [Original snapshot](https://github.com/theweb3wizard/Bursar/tree/366426fad652da74ca9778af0d42202348da9d26).
+
+## Original Bursar | HTTP 402 and stablecoin payment verification for AI agents on Tempo
 
 Two AI agents request a price quote from your API. You send each one a bill for one cent. A one-cent transfer lands in your wallet, and you still have two open invoices.
 

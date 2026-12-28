@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.theweb3wizard/bursar",
+  "description": "Inspect scoped Bursar purchase histories without signing, payment credentials or result data.",
+  "repository": {
+    "url": "https://github.com/theweb3wizard/Bursar",
+    "source": "github",
+    "subfolder": "recovery"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@theweb3wizard/bursar-recovery",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "BURSAR_READER",
+          "description": "Local reader token",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

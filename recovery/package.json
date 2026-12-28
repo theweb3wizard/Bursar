@@ -1,0 +1,36 @@
+{
+  "name": "@theweb3wizard/bursar-recovery",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only Tempo payment reconciliation and durable merchant result recovery",
+  "author": "Khalid Murtala Abdullahi",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": "./client.js",
+  "bin": {
+    "bursar-recovery": "./cli.js"
+  },
+  "scripts": {
+    "start": "node cli.js serve",
+    "test": "node --test test/*.js",
+    "proof": "node proof.js",
+    "demo": "node demo.js"
+  },
+  "files": [
+    "*.js",
+    "public",
+    "*.md",
+    "server.json",
+    "LICENSE"
+  ],
+  "mcpName": "io.github.theweb3wizard/bursar",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "mppx": "0.24.3",
+    "viem": "2.58.15",
+    "zod": "4.6.7"
+  }
+}
