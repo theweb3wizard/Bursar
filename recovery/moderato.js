@@ -1,4 +1,5 @@
 // Explicit opt-in demonstration only. No persistent key, configurable URL or public wallet.
+import { DatabaseSync } from 'node:sqlite'
 import { randomUUID, randomBytes, createHash } from 'node:crypto'
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -36,20 +37,28 @@ const payer = account.address.toLowerCase()
 const payee = privateKeyToAccount(generatePrivateKey()).address.toLowerCase()
 const settings = fixture()
 Object.assign(settings.policies[settings.tokens[0].tenant], { payer, payee })
-const processor = Server.create({
-  realm,
-  secretKey: randomBytes(32).toString('hex'),
-  methods: [
-    seller.charge({
-      testnet: true,
-      currencies: [token],
-      recipient: payee,
-      rpcUrl,
-      supportedModes: ['push'],
-      store: Store.memory(),
-    }),
-  ],
-})
+const dir = mkdtempSync(join(tmpdir(), 'bursar-mpp-'))
+const secretKey = randomBytes(32).toString('hex')
+let replayDb, charge
+function restartProcessor() {
+  replayDb?.close()
+  replayDb = new DatabaseSync(join(dir, 'mpp.sqlite'))
+  const processor = Server.create({
+    realm,
+    secretKey,
+    methods: [
+      seller.charge({
+        testnet: true,
+        currencies: [token],
+        recipient: payee,
+        rpcUrl,
+        supportedModes: ['push'],
+        store: Store.sqlite(replayDb),
+      }),
+    ],
+  })
+  charge = processor.charge({ amount: '0.01' })
+}
 const agent = Client.create({
   polyfill: false,
   methods: [
@@ -64,7 +73,7 @@ const agent = Client.create({
     }),
   ],
 })
-const charge = processor.charge({ amount: '0.01' })
+
 let stage = 'setup',
   session,
   id,
@@ -73,7 +82,6 @@ let stage = 'setup',
   challenge,
   executions = 0,
   dropped = false
-const dir = mkdtempSync(join(tmpdir(), 'bursar-mpp-'))
 const db = join(dir, 'db')
 const load = (_, key) => readFileSync(join(dir, key))
 const task = 'summarize:17,31,42'
@@ -149,6 +157,7 @@ const server = createServer((req, res) =>
   }),
 )
 async function run() {
+  restartProcessor()
   session = await start(settings, db)
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
@@ -207,6 +216,7 @@ async function run() {
   assert.equal(first.state, 'ready')
   const beforeRetry = await balance(payer)
   await session.close()
+  restartProcessor()
   session = await start(settings, db)
   stage = 'MPP receipt recovery'
   const retries = await Promise.all([call(credential), call(credential)])
@@ -234,6 +244,7 @@ async function run() {
     }),
   )
   assert.ok(ok)
+  assert.deepEqual(retries.map((r) => r.status).sort(), [200, 402])
 }
 try {
   await run()
@@ -249,6 +260,7 @@ try {
   process.exitCode = 1
 } finally {
   if (server.listening) await new Promise((resolve) => server.close(resolve))
+  replayDb?.close()
   await session?.close()
   rmSync(dir, { recursive: true, force: true })
 }

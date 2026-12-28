@@ -14,9 +14,11 @@ Bursar is a local JavaScript service for purchase reconciliation and result reco
 
 For the browser demo alone, [download the standalone HTML](bursar-lab.html) using **Download raw file** and open it locally. No installation is necessary.
 
-For the SDK, use Node 24.24 or a compatible Node 24 release with built-in SQLite. Start in the repository root.
+Use Node 24.24 or a compatible Node 24 release with built-in SQLite. Start in a new directory. If you already have the review branch checked out, start at `cd recovery` from the repository root.
 
 ```sh
+git clone --branch feature/purchase-recovery --single-branch https://github.com/theweb3wizard/Bursar.git
+cd Bursar
 cd recovery
 npm ci --ignore-scripts
 npm run demo
@@ -106,11 +108,11 @@ For an MCP client configure stdio with command `node`, arguments `["/absolute/pa
 ## Protocol examples
 
 - **Tempo / MPP**. Run `node moderato.js` in this source checkout for a local 402 preflight only. The [live experiment](moderato.js) is excluded from the npm tarball. Passing `--testnet` explicitly requests free faucet funds and signs a new testnet payment. Read the [safety notes and measurements](CASE.md) before doing that. The local service never loads this script.
-- **x402 v2**. Run `node --test test/x402.js` to exercise the [identifier adapter](x402.js) with the official exact EVM client and resource server. It returns only an authorization correlation result. No chain settlement, work admission or wallet integration is implied. The test uses disposable local credentials, synthetic contract reads and a local chain ID.
+- **x402 v2**. Run `node --test test/x402.js` to exercise the [identifier adapter](x402.js) with the official exact EVM client and resource server. It returns only an authorization correlation result. This unit test uses synthetic contract reads. For actual local settlement and a balance check, run the separate [Anvil exercise](local-evm/README.md). Neither test settles on a public EVM chain or admits production work.
 
 ## Verify the evidence
 
-- `node mpp-proof.js` checks the payment event from the lost-response run over public RPC without a wallet. This cannot reconstruct the merchant's work history.
+- `node mpp-proof.js` checks the payment events from both lost-response runs over public RPC without a wallet. This cannot reconstruct the merchant's work history.
 
 - `npm test` runs offline tests, including an actual stdio MCP client and service on port 4317. Stop the local service first.
 - `python test/ui.py` runs optional browser checks with Python Playwright and Chromium. Set `CHROMIUM` for a custom executable.

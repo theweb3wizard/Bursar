@@ -274,3 +274,18 @@ footer a {
     padding-bottom: 0.4rem;
   }
 }
+
+.links {
+  display: flex;
+  gap: 1rem;
+}
+#proof {
+  scroll-margin-top: 2rem;
+}
+@media (max-width: 540px) {
+  .links {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 1rem;
+  }
+}

@@ -2,18 +2,19 @@
 
 An agent pays for a report. The connection drops. The payment is visible, but did the merchant finish the report? Paying again could buy the same work twice.
 
-[Try the public Lab](https://bursar-lab.the-web3-wiz-1360.chatgpt.site/) · [Read the paid API experiment](recovery/CASE.md) · [Inspect the testnet transfer](https://explore.testnet.tempo.xyz/tx/0xb20f0870f918ac5c618d12a085bfd5b0eabd15e103458033db54fb9b6f8dd070)
+[Try the public Lab](https://bursar-lab.the-web3-wiz-1360.chatgpt.site/) · [Read the paid API experiment](recovery/CASE.md) · [Inspect the testnet transfer](https://explore.testnet.tempo.xyz/tx/0x0013226fdc90fa5a79533b63dc6b50893ed0f678e873b8fd600d0b20fcd98995)
 
 I built [Bursar Recovery](recovery/README.md) to keep a record of what happened between the payment and the result. It lets a merchant admit one worker for a purchase, look up the original output after a restart and flag uncertain work for human review. It runs locally with SQLite. The service cannot sign payments or issue refunds.
 
-I tested a paid calculation with the official MPP client and server on Tempo Moderato. I deliberately dropped the response after saving the result and restarted Bursar. Two retries with the same credential returned one HTTP 200 and one 402. The calculation ran once. The disposable buyer's test-token balance didn't change on retry. The browser lab simulates this problem without a wallet.
+I tested a paid calculation with the official MPP client and server on Tempo Moderato. I deliberately dropped the response after saving the result and restarted Bursar. In a second run I also recreated the MPP processor with its SQLite replay store. The Node process stayed alive. Two retries with the same credential returned one HTTP 200 and one 402. The calculation ran once. The disposable buyer's test-token balance didn't change on retry. The browser lab simulates this problem without a wallet. A separate [local x402 example](recovery/local-evm/README.md) exercises authorization, settlement and replay rejection on Anvil with a fixture token.
 
 For a read-only chain check, run `node mpp-proof.js` from `recovery/` after installation. The separate opt-in `moderato.js --testnet` experiment creates a disposable test wallet and sends a new testnet transfer. Nothing in the public lab or MCP server runs it.
 
 [Open the standalone lab file](recovery/bursar-lab.html), choose **Download raw file** on GitHub and open it in your browser. No installation is needed for the lab. To reproduce the integration test and rebuild the lab locally:
 
 ```sh
-cd recovery
+git clone --branch feature/purchase-recovery --single-branch https://github.com/theweb3wizard/Bursar.git
+cd Bursar/recovery
 npm ci --ignore-scripts
 npm run demo
 node standalone.js

@@ -46,6 +46,16 @@ I stopped and reopened the Bursar HTTP service on the same SQLite database. The 
 
 Run `node --use-env-proxy mpp-proof.js` to verify the original public transfer and realm attribution without making a payment. The balance comparisons, socket failure, challenge ID match, execution count and byte comparisons are measurements from the [test harness](moderato.js). The blockchain cannot prove those details. This was an owned test API, with no external customer or production funds.
 
+### Does it survive a new MPP processor?
+
+I repeated the experiment with a different disposable wallet and a fresh [payment at block 51,270,104](https://explore.testnet.tempo.xyz/tx/0x0013226fdc90fa5a79533b63dc6b50893ed0f678e873b8fd600d0b20fcd98995). This time I used the SDK's `Store.sqlite(new DatabaseSync(...))`. I closed both database handles, recreated the MPP processor with the same server secret and restarted the Bursar HTTP service. The same Node process kept the buyer credential and server secret in memory. This was a component restart, not a machine reboot.
+
+The merchant received 10,000 test units. The buyer spent 10,178 including fees. The two concurrent retries returned 200 and 402. The balance stayed unchanged across retries and the calculation ran once. The recovered SHA-256 matched the first experiment. The current harness reproduces this second variant. The [original experiment](https://github.com/theweb3wizard/Bursar/blob/7cb8e4c3db4fa8990ee69afe323685bc9e0a556d/recovery/moderato.js) remains pinned for comparison.
+
+### Separate local x402 settlement
+
+On [an ephemeral Anvil chain](local-evm/README.md), the official x402 EVM facilitator verified a disposable buyer's authorization and settled 10,000 local fixture units. The recipient started at zero. Its balance reached 10,000 and stayed there after the original authorization failed re-verification. The token was a local test contract. This exercise does not establish public-chain x402 settlement or delivery recovery through x402.
+
 ### Reproduce with a new test payment
 
 In a source checkout with the dependencies installed, run `node --use-env-proxy moderato.js` first. It checks the challenge and local policy without funding. Only if you intend to send a fresh testnet payment, use `node --use-env-proxy moderato.js --testnet`. The proxy flag is only needed on networks that require a trusted local proxy.

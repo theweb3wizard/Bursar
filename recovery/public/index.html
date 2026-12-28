@@ -17,7 +17,13 @@
         <button id="lab" aria-pressed="true">Failure lab</button
         ><button id="ops" hidden>Local cases</button>
       </nav>
-      <a href="https://github.com/theweb3wizard/Bursar">Source</a>
+      <div class="links">
+        <a href="#proof">Proof</a
+        ><a
+          href="https://github.com/theweb3wizard/Bursar/tree/feature/purchase-recovery/recovery"
+          >Source &amp; install</a
+        >
+      </div>
     </header>
     <main>
       <section id="intro">
@@ -63,25 +69,37 @@
           <p id="note"></p>
         </section>
       </div>
-      <section class="proof">
+      <section class="proof" id="proof">
         <div>
           <small>SEPARATE TESTNET EXPERIMENT</small>
           <h2>One report. Two retries.</h2>
           <p>
-            In a separate run, a disposable wallet paid for a small calculation
-            on Tempo Moderato. We closed the connection after saving the result,
-            restarted Bursar and retried twice with the same MPP credential.
+            A disposable wallet paid 10,000 test pathUSD base units for a
+            calculation. I closed the socket after saving the result. I
+            restarted Bursar, recreated the MPP processor and reopened both
+            SQLite databases. Two retries used the original credential.
           </p>
-          <a href="https://github.com/theweb3wizard/Bursar/pull/9"
-            >Read the experiment</a
+          <p>
+            MPP accepted one retry. Bursar found the saved report and checked
+            its digest. The Node process and server secret stayed available. The
+            public transfer shows the payment. Only the merchant experiment
+            measured execution and recovery.
+          </p>
+          <a
+            href="https://github.com/theweb3wizard/Bursar/blob/feature/purchase-recovery/recovery/CASE.md"
+            >Read the case study</a
           >
           ·
           <a
-            href="https://explore.testnet.tempo.xyz/tx/0xb20f0870f918ac5c618d12a085bfd5b0eabd15e103458033db54fb9b6f8dd070"
-            >Inspect transfer</a
+            href="https://explore.testnet.tempo.xyz/tx/0x0013226fdc90fa5a79533b63dc6b50893ed0f678e873b8fd600d0b20fcd98995"
+            >Inspect the testnet transfer</a
           >
         </div>
         <dl>
+          <dt>Network</dt>
+          <dd>Moderato</dd>
+          <dt>Block</dt>
+          <dd>51,270,104</dd>
           <dt>Work executions</dt>
           <dd>1</dd>
           <dt>Extra debit on retry</dt>
@@ -92,8 +110,17 @@
       </section>
       <footer>
         Built by
-        <a href="https://www.theweb3wizard.xyz/">Khalid | The Web3 Wizard</a> ·
-        No signing or payment execution
+        <a href="https://www.theweb3wizard.xyz/"
+          >Khalid Murtala Abdullahi | The Web3 Wizard</a
+        >
+        ·
+        <a href="https://www.linkedin.com/in/theweb3wizard00">Contact Khalid</a>
+        ·
+        <a
+          href="https://github.com/theweb3wizard/Bursar/blob/feature/purchase-recovery/recovery/README.md"
+          >Installation guide</a
+        >
+        <p>This browser demo cannot sign or send a payment.</p>
       </footer>
     </main>
     <script type="module" src="./app.js"></script>
