@@ -1,132 +1,78 @@
-# Bursar | HTTP 402 and stablecoin payment verification for AI agents on Tempo
+# Bursar | AI agent payment reconciliation and result recovery
 
-Two AI agents request a price quote from your API. You send each one a bill for one cent. A one-cent transfer lands in your wallet, and you still have two open invoices.
+Your agent paid for a report. The API timed out. You can see the transfer in your wallet, but you still don't have the report. Do you pay again?
 
-I built Bursar to answer a simple question. Which invoice can you close?
+I built Bursar so a merchant can look up the original purchase before anyone spends more money. It checks the payment against the order, records which worker took the job and helps the API return the saved result. If the worker disappeared halfway through, that same record tells you where to start investigating.
 
-Bursar is a JavaScript SDK for AI agent payments on the **Tempo Moderato testnet**. It gives each HTTP 402 invoice a unique ID. The agent puts that ID in the transfer memo so your API can match a stablecoin payment to a specific request before returning the quote.
+[Try the interactive Lab](https://bursar-lab.the-web3-wiz-1360.chatgpt.site/) · [Install Bursar Recovery](recovery/README.md) · [Read the paid API experiment](recovery/CASE.md)
 
-[One-minute demo](#check-a-receipt-offline) · [Receipt checks](#what-makes-a-receipt-match) · [Testnet setup](#run-it-testnet) · [Privacy](#what-can-people-see-onchain) · [About the builder](#who-built-bursar)
+**Developer preview.** The local service runs on Node.js and SQLite. I tested a Machine Payments Protocol (MPP) charge on Tempo Moderato and x402 settlement in a separate local EVM experiment. The public Lab simulates seven failures in your browser. It never connects to a wallet.
 
-## Check a receipt offline
+## What happens after a payment timeout?
 
-From the repository root, use Node.js 24 and npm. `npm ci` installs the locked dependencies. After that, the tests and demo run without a wallet, private key or RPC connection.
+Open **Lost response** in the Lab. The merchant saved the report before the connection dropped. Your API can authenticate the buyer, fetch the original bytes and check them against the stored digest.
 
-```bash
-cd sdk
-npm ci
+Now try **Crash after claim**. The buyer sees the same timeout. This time a worker took the job and left no completion record. If that worker placed an order with another service, running it again could place a second order. Check the downstream record first.
+
+| What the merchant knows | What to do next |
+| --- | --- |
+| The payment lookup timed out | Keep the outcome unknown. Check the same transaction again. |
+| The transfer matches and nobody has claimed the work | Let one worker claim the purchase. |
+| A worker claimed it and the outcome is unclear | Stop automatic retries and investigate. |
+| The result was recorded | Retrieve the saved bytes. If they're missing or changed, flag the case for review. |
+
+## Run the recovery demo locally
+
+Use Node.js 24 with built-in SQLite. Start in an empty directory and leave port 4317 free for the tests. After installation, these steps need no wallet, RPC or API key.
+
+```sh
+git clone --branch feature/purchase-recovery --single-branch https://github.com/theweb3wizard/Bursar.git
+cd Bursar/recovery
+npm ci --ignore-scripts
+npm run demo
 npm test
-npm run demo:offline
+node standalone.js
 ```
 
-The [demo](sdk/examples/offline.mjs) starts a temporary HTTP server on your machine. It uses the SDK's `billEndpoint` middleware and looks up synthetic receipts in memory. Each run creates a fresh memo.
+Look for `state: 'ready'` in the demo output. The [example](recovery/demo.js) simulates a late payment match, writes a file, ignores the successful response and restarts the service. It checks that the original bytes come back, rejects an altered file and expects HTTP 409 when another worker tries to claim the same purchase.
 
-```text
-402 | 10000 base units | open | memo <invoice ID>
-402 | wrong merchant | still open
-200 | matching receipt | 1 paid invoice
-200 | same receipt again | 1 paid invoice
-```
+Open `bursar-lab.html` from that directory to explore the failures offline. For your own integration, follow the [merchant SDK, HTTP API, operator console and read-only MCP guide](recovery/README.md). Keep the service on loopback and role tokens private.
 
-Look at the second line. The amount and memo are right, but the money went to someone else. The invoice stays open. That's the detail a transaction hash on its own leaves out.
+## What did I verify with MPP and x402?
 
-## How does an agent pay for an API call?
+I paid a local API to calculate the count and mean of 17, 31 and 42. I deliberately closed the connection after the merchant saved the answer. Here's what I could check from each side.
 
-1. **Ask for a quote.** An agent requests `GET /api/price`. The merchant responds with HTTP `402 Payment Required` and four fields. `price` is the amount in base units, `currency` is the token contract, `payTo` is the recipient and `memo` is the 32-byte invoice ID.
-2. **Pay the merchant directly.** The buyer calls the TIP-20 token's `transferWithMemo(payTo, price, memo)`. For test pathUSD, 10,000 base units equal 0.01 tokens.
-3. **Retry the request.** Send the memo in `X-Bursar-Invoice` and the transaction hash in `X-Bursar-Receipt`. The example merchant checks the receipt against the open invoice, marks it paid and returns the quote.
+| Evidence | Observed result | Limit |
+| --- | --- | --- |
+| [Tempo Moderato transfer](https://explore.testnet.tempo.xyz/tx/0x0013226fdc90fa5a79533b63dc6b50893ed0f678e873b8fd600d0b20fcd98995) | The merchant received 10,000 test pathUSD base units. The buyer spent 10,178 including fees. | The chain can't tell you who got the report. |
+| [MPP retry experiment](recovery/CASE.md) | I reopened both SQLite databases, restarted Bursar and recreated the MPP processor. Two concurrent retries with the original credential returned HTTP 200 and 402. One calculation ran. The recovered digest matched and the buyer spent zero extra units. | The Node process and server secret stayed available. This tested one Tempo charge flow. |
+| [x402 v2 exact EVM](recovery/local-evm/README.md) | The official facilitator settled 10,000 fixture units on local Anvil. The same authorization failed re-verification. | Local test token only. Public-chain settlement and result recovery through x402 are unverified. |
 
-These are Bursar's own request headers. An HTTP 402 response alone doesn't establish compatibility with another payment protocol.
+From `recovery/`, run `node mpp-proof.js` to check both recorded MPP transfers over public testnet RPC. A proxy may require `node --use-env-proxy mpp-proof.js`. This read-only check can't reproduce the merchant's execution history. The separate `moderato.js --testnet` harness signs a **new** test payment each time. Never rerun it just because a response went missing.
 
-## What makes a receipt match?
+## Does Bursar prevent duplicate charges?
 
-The merchant supplies the expected terms. The [SDK verifier](sdk/src/verify.js) fetches the receipt from Moderato using the transaction hash. Never let the buyer supply the receipt object or set the minimum price.
+A timeout alone is never a reason to pay again. Save one purchase UUID and a digest of the order before the first attempt. Reuse both on retry. Bursar stores the purchase in SQLite and admits at most one worker for it. A new key starts a new purchase.
 
-The transaction must have succeeded. The [receipt matcher](sdk/src/receipt.js) then looks for **one** `TransferWithMemo` event that passes every check.
+In the experiment, MPP handled credential recovery. Bursar found the merchant's saved answer. An external wallet can still pay twice, and Bursar can't undo a downstream action or issue a refund. See the [design and threat model](recovery/DESIGN.md).
 
-| Check | Why it matters |
-| --- | --- |
-| Emitting contract matches the expected token | Another token can emit the same event. |
-| Recipient matches the merchant | A transfer to somebody else leaves your bill unpaid. |
-| Memo matches the invoice ID | A receipt for one quote can't pay for a different invoice. |
-| Amount meets or exceeds the minimum | 9,999 base units fall short of a 10,000-unit bill. |
+## Can I use my own wallet?
 
-For a merchant integration, pass `verifyPayment({ token, merchant, invoiceId, txHash, minAmount })`. Use integer base units such as `10000n`. The minimum defaults to `0n`, so set it explicitly. A match returns the amount as a bigint. A mismatch returns `null`. A missing merchant throws before the lookup. The middleware rejects failed lookups with HTTP 402.
+Yes. Keep signing in your existing wallet integration. Give the merchant service a transaction hash or MPP payment receipt. Never send a private key, signed credential or payment authorization to Bursar. The local policy controls work admission. It can't stop an independent signer from spending.
 
-### What happens if the buyer retries?
+## Who is this for?
 
-If the connection drops after payment, the same verified request can retrieve the response again. The local ledger records one payment, but `onPaid` runs on **each verified access** to build the response.
+If you run a paid API or build AI agents that buy data, use the Lab to decide what your retry logic should do. To recover actual results, the merchant needs to bind the order to the buyer, persist the output and authorize access to it. A buyer with only a transaction hash can't recover a missing file from an unrelated API.
 
-If your API issues credits or sends an order, store a unique invoice ID in a durable database and guard that action against duplicates. The example ledger lives in memory and disappears on restart. A matching transfer alone proves neither delivery nor quality. Keep fulfillment records for human review.
+## Looking for the original HTTP 402 invoice SDK?
 
-## What has been tested?
+The [archived invoice tutorial](https://github.com/theweb3wizard/Bursar/blob/366426fad652da74ca9778af0d42202348da9d26/README.md) covers the original [SDK](sdk/), registry, setup, demo and verification evidence. Its custom headers are separate from x402. The in-memory ledger resets on restart and repeat access can run `onPaid` again. Keep the demo local.
 
-- **Offline SDK tests.** [PR #7](https://github.com/theweb3wizard/Bursar/pull/7) recorded 18 passes and zero failures. The [receipt tests](sdk/test/receipt.test.js) cover failed transactions, unrelated events, incorrect terms and large integer amounts. The [middleware tests](sdk/test/paywall.test.js) cover concurrent retries, repeat access and attempts to reuse a payment on another invoice.
-- **Read-only testnet check.** I looked up an existing [Moderato self-transfer](https://explore.testnet.tempo.xyz/tx/0x86368b96d401c912e575ad55edab28040d5a67f6f77ad19422f187332142bd68). I got the invoice ID and payment hash from the [registry event](https://explore.testnet.tempo.xyz/tx/0xe7ce57905d1888501b0d8b0385fcf492e63c05777d52ba22621f2ec9f41bbbcd) and read the recorded terms with `getInvoice` before fetching the receipt. At a minimum of `10000n`, the verifier returned `10000n`. At `10001n`, it returned `null`. The exact command is in [PR #7](https://github.com/theweb3wizard/Bursar/pull/7).
-
-The registry entry came after the transfer. This historical check used no key and sent no new transaction. It doesn't demonstrate a customer purchase, a prior invoice challenge or the behavior of a hosted dashboard.
-
-## Run it (testnet)
-
-**Use only disposable test wallets on Tempo Moderato, chain ID 42431. Test tokens have no monetary value.** The offline demo above is enough to try invoice reconciliation without sending anything.
-
-### Start the example merchant
-
-From the repository root in a new terminal, replace `YOUR_MERCHANT_ADDRESS` with your public testnet address. Skip the install if you already ran `npm ci`.
-
-```bash
-cd sdk
-npm install
-MERCHANT=YOUR_MERCHANT_ADDRESS node server.js
-```
-
-From another terminal, inspect a challenge without paying.
-
-```bash
-curl -i http://localhost:4021/api/price
-```
-
-Each fresh request opens a new bill. See the local books at `http://localhost:4021/dashboard` or request `GET /api/invoices`. The dashboard also accepts `?api=<merchant-url>`. Use only a merchant you trust because the browser remembers that setting.
-
-### Optional testnet purchase
-
-The [demo buyer](sdk/buyer.mjs) requires Foundry's `cast` in `~/.foundry/bin/` and reads a test-only private key from `.test-wallet` at the repository root. It passes the key to a subprocess and uses the merchant's challenge to construct a shell command. Use a private development machine and only your trusted local server. Never commit a key or reuse a funded wallet.
-
-Replace `YOUR_BUYER_ADDRESS` with the buyer's **public** test address for the faucet. Run these commands from the repository root in the second terminal. The buyer sends a testnet transaction.
-
-```bash
-curl -X POST https://rpc.moderato.tempo.xyz -H 'Content-Type: application/json' \
-  -d '{"jsonrpc":"2.0","method":"tempo_fundAddress","params":["YOUR_BUYER_ADDRESS"],"id":1}'
-
-cd sdk
-node buyer.mjs http://localhost:4021/api/price
-```
-
-The buyer requests its own invoice, pays it and prints the retry status and response. The earlier curl challenge stays open. To try a second merchant, run `MERCHANT=YOUR_MERCHANT_ADDRESS node merchant2.js` from `sdk/` in another terminal. It serves `/api/translate` on port 4023 for 20,000 base units by default.
-
-The [traffic bot](sdk/traffic.mjs) and [adversarial script](sdk/adv-test.mjs) can send testnet transactions. They aren't part of `npm test`.
-
-## Where does the invoice live?
-
-| Component | Responsibility |
-| --- | --- |
-| [SDK](sdk/src/index.js) | `billEndpoint` wraps an endpoint, `payInvoice` sends a payment and `getReceivables` reads the merchant's books. See the [middleware](sdk/src/wrap.js) and [merchant example](sdk/server.js). |
-| [Dashboard](dashboard/index.html) | Shows bills and receipt links and supports CSV export. The [serverless API](dashboard/api/price.js) has its own verification code. The [serverless books](dashboard/api/invoices.js) read chain history separately from the local SDK ledger. |
-| [Solidity registry](contracts/src/BursarInvoiceRegistry.sol) | Records invoices and the payment hash a merchant cites. It never holds funds. A merchant can mark a bill paid, so check the underlying transfer independently. |
-
-Moderato registry v2 is at `0xC3FA070c45F1bDbA8871171F5c950f8C89c0fce1`. Test pathUSD is at `0x20c0000000000000000000000000000000000000`.
-
-To build the contract from the repository root, run `cd contracts && forge build` with Foundry (Solidity 0.8.26). Deployment with `forge create` and `--broadcast` sends a transaction. Neither example needs a new deployment.
-
-## What can people see onchain?
-
-Tempo exposes addresses, amounts, timestamps and memos. A random invoice ID keeps the product name out of the memo. Someone watching timing and amounts may still infer activity. Keep customer details offchain. The local example exposes its invoice list and uses a shared demo view key for CSV export. Keep it local.
-
-Read the [threat model](docs/THREAT_MODEL.md), [merchant integration guide](docs/INTEGRATE.md), [architecture walkthrough](docs/BURSAR_EXPLAINED.md) and [deployment notes](docs/DEPLOY.md).
+**Legacy buyer warning.** The buyer builds a shell command from a merchant challenge and passes a key to a subprocess. Use only a trusted local server and a disposable test wallet. Never commit a key or reuse a funded wallet. The recovery demo above doesn't run the buyer.
 
 ## Who built Bursar?
 
-I'm **Khalid Murtala Abdullahi**, also known as **Khalid | The Web3 Wizard**. I built Bursar for the Tempo track of the [Colosseum Crypto World's Fair](https://colosseum.com/worldsfair). You can find more of my work on [GitHub](https://github.com/theweb3wizard), [my website](https://www.theweb3wizard.xyz/) and [LinkedIn](https://www.linkedin.com/in/theweb3wizard00).
+I'm **Khalid Murtala Abdullahi**, also known as **Khalid | The Web3 Wizard**. I built the original invoice prototype for the Tempo track of the [Colosseum Crypto World's Fair](https://colosseum.com/worldsfair). You can find more of my work on [GitHub](https://github.com/theweb3wizard), [my website](https://www.theweb3wizard.xyz/) and [LinkedIn](https://www.linkedin.com/in/theweb3wizard00).
 
 Thanks to [@chenshj73](https://github.com/chenshj73) for reporting the missing recipient check in [issue #6](https://github.com/theweb3wizard/Bursar/issues/6).
 

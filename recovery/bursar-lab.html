@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bursar • Purchase recovery lab</title>
+    <meta
+      name="description"
+      content="Rehearse lost responses, late settlement and uncertain fulfillment in AI agent purchases."
+    />
+    <style>* {
+  box-sizing: border-box;
+}
+:root {
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+  color: #172e2b;
+  background: #f5f5ed;
+  --line: #d6ddd4;
+  --ink: #133d36;
+}
+body {
+  margin: 0;
+}
+header,
+main {
+  max-width: 1350px;
+  margin: auto;
+  padding: 0 5%;
+}
+header,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header {
+  height: 88px;
+  border-bottom: 1px solid var(--line);
+}
+strong {
+  font-size: 26px;
+  letter-spacing: -1px;
+}
+b {
+  color: #198260;
+}
+a {
+  color: inherit;
+  font-weight: 600;
+  font-size: 14px;
+}
+button,
+input {
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 15px;
+  background: transparent;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+button:hover,
+button[aria-pressed='true'] {
+  background: #d8f2db;
+  border-color: #65a384;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #b65821;
+}
+#intro,
+form {
+  margin: 52px 0 36px;
+}
+h1 {
+  font: normal clamp(40px, 5vw, 76px)/1.06 Georgia;
+  letter-spacing: -0.045em;
+  max-width: 980px;
+  margin: 12px 0;
+}
+p {
+  color: #526662;
+  margin: 8px 0 22px;
+  max-width: 720px;
+}
+small,
+#badge,
+ol,
+footer {
+  font:
+    600 12px/1.6 ui-monospace,
+    monospace;
+  letter-spacing: 0.055em;
+}
+small {
+  color: #43635c;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 2.25fr 1.05fr;
+  gap: 18px;
+}
+aside {
+  padding: 18px 0;
+}
+#cases {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+  max-height: 490px;
+  overflow: auto;
+}
+aside button {
+  text-align: left;
+  border-color: transparent;
+}
+article,
+.history {
+  padding: 26px;
+  border-radius: 20px;
+  background: white;
+  border: 1px solid var(--line);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#badge {
+  border-radius: 7px;
+  background: #ffe8b9;
+  padding: 4px 10px;
+  text-transform: uppercase;
+}
+h2 {
+  font-size: 30px;
+  letter-spacing: -1px;
+  margin: 25px 0 0;
+}
+#track {
+  display: flex;
+  gap: 6px;
+  margin: 26px 0;
+}
+#track div {
+  flex: 1;
+  border-top: 5px solid var(--line);
+  padding-top: 8px;
+  font-size: 13px;
+}
+#track .done {
+  border-color: #298565;
+}
+.decision {
+  padding: 20px;
+  background: var(--ink);
+  color: white;
+  border-radius: 14px;
+  margin: 22px 0;
+}
+.decision small {
+  color: #b3eeaf;
+}
+h3 {
+  line-height: 1.4;
+  margin: 8px 0;
+  font-size: 21px;
+}
+#step {
+  background: #c4f48c;
+  border-color: #aad879;
+}
+#step:hover {
+  background: #aee66b;
+}
+.history {
+  background: #ebeee5;
+}
+ol {
+  padding-left: 24px;
+  font-size: 13px;
+}
+li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+#note {
+  font-size: 14px;
+  margin-top: 24px;
+}
+footer {
+  margin: 50px 0;
+  color: #526662;
+}
+footer a {
+  font: inherit;
+}
+@media (max-width: 950px) {
+  .grid {
+    grid-template-columns: 1fr 2fr;
+  }
+  .history {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 650px) {
+  .grid {
+    display: block;
+  }
+  #cases {
+    display: flex;
+  }
+  aside button {
+    flex-shrink: 0;
+  }
+  header {
+    height: auto;
+    padding: 15px;
+    flex-wrap: wrap;
+  }
+  article,
+  .history {
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .row {
+    flex-wrap: wrap;
+  }
+  #intro {
+    margin-top: 32px;
+  }
+  h2 {
+    font-size: 25px;
+  }
+  button {
+    padding: 10px;
+  }
+}
+.proof:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 8%;
+  align-items: center;
+  margin-top: 3rem;
+  padding: 2.2rem 0;
+  border-block: 1px solid var(--line);
+}
+.proof h2 {
+  margin-top: 0.4rem;
+}
+.proof dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 1rem;
+  color: var(--ink);
+}
+.proof dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+}
+.history li,
+#track div {
+  font-size: 0.875rem;
+}
+@media (max-width: 650px) {
+  .proof:not([hidden]) {
+    display: block;
+  }
+  .proof dl {
+    margin-top: 2rem;
+  }
+  #intro {
+    margin: 1.5rem 0 0;
+  }
+  #intro p {
+    margin-bottom: 0.5rem;
+  }
+  #cases {
+    padding-bottom: 0.4rem;
+  }
+}
+
+.links {
+  display: flex;
+  gap: 1rem;
+}
+#proof {
+  scroll-margin-top: 2rem;
+}
+@media (max-width: 540px) {
+  .links {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 1rem;
+  }
+}
+</style>
+  </head>
+  <body>
+    <header>
+      <strong><b>◩</b> Bursar</strong>
+      <nav>
+        <button id="lab" aria-pressed="true">Failure lab</button
+        ><button id="ops" hidden>Local cases</button>
+      </nav>
+      <div class="links">
+        <a href="#proof">Proof</a
+        ><a
+          href="https://github.com/theweb3wizard/Bursar/tree/feature/purchase-recovery/recovery"
+          >Source &amp; install</a
+        >
+      </div>
+    </header>
+    <main>
+      <section id="intro">
+        <small>AI AGENT PAYMENTS / INTERACTIVE LAB</small>
+        <h1>Paid. Then the connection dropped.</h1>
+        <p>
+          Pick a failure, step through the evidence and decide whether it’s safe
+          to return the result. All seven scenarios run in this browser.
+        </p>
+      </section>
+      <section hidden></section>
+      <div class="grid">
+        <aside>
+          <small id="kind">SYNTHETIC CASES</small>
+          <div id="cases"></div>
+        </aside>
+        <article>
+          <div class="row">
+            <small id="ref"></small><span id="badge"></span>
+          </div>
+          <h2 id="title"></h2>
+          <p id="detail"></p>
+          <div id="track"></div>
+          <div class="decision" aria-live="polite">
+            <small>SAFE NEXT STEP</small>
+            <h3 id="next"></h3>
+          </div>
+          <div class="row">
+            <button id="step">Advance</button><button id="reset">Reset</button
+            ><button id="export">Save report</button>
+          </div>
+        </article>
+        <section class="history">
+          <small>CASE HISTORY</small>
+          <ol></ol>
+          <p id="note"></p>
+        </section>
+      </div>
+      <section class="proof" id="proof">
+        <div>
+          <small>SEPARATE TESTNET EXPERIMENT</small>
+          <h2>One report. Two retries.</h2>
+          <p>
+            A disposable wallet paid 10,000 test pathUSD base units for a
+            calculation. I closed the socket after saving the result. I
+            restarted Bursar, recreated the MPP processor and reopened both
+            SQLite databases. Two retries used the original credential.
+          </p>
+          <p>
+            MPP accepted one retry. Bursar found the saved report and checked
+            its digest. The Node process and server secret stayed available. The
+            public transfer shows the payment. Only the merchant experiment
+            measured execution and recovery.
+          </p>
+          <a
+            href="https://github.com/theweb3wizard/Bursar/blob/feature/purchase-recovery/recovery/CASE.md"
+            >Read the case study</a
+          >
+          ·
+          <a
+            href="https://explore.testnet.tempo.xyz/tx/0x0013226fdc90fa5a79533b63dc6b50893ed0f678e873b8fd600d0b20fcd98995"
+            >Inspect the testnet transfer</a
+          >
+        </div>
+        <dl>
+          <dt>Network</dt>
+          <dd>Moderato</dd>
+          <dt>Block</dt>
+          <dd>51,270,104</dd>
+          <dt>Work executions</dt>
+          <dd>1</dd>
+          <dt>Extra debit on retry</dt>
+          <dd>0</dd>
+          <dt>Retry responses</dt>
+          <dd>200 / 402</dd>
+        </dl>
+      </section>
+      <footer>
+        Built by
+        <a href="https://www.theweb3wizard.xyz/"
+          >Khalid Murtala Abdullahi | The Web3 Wizard</a
+        >
+        ·
+        <a href="https://www.linkedin.com/in/theweb3wizard00">Contact Khalid</a>
+        ·
+        <a
+          href="https://github.com/theweb3wizard/Bursar/blob/feature/purchase-recovery/recovery/README.md"
+          >Installation guide</a
+        >
+        <p>This browser demo cannot sign or send a payment.</p>
+      </footer>
+    </main>
+    <script>// Same decision table drives the browser lab and the local ledger.
+const transitions = {
+  allowed: {
+    timeout: 'unknown',
+    matched: 'paid',
+    revoked: 'blocked',
+    mismatch: 'review',
+  },
+  unknown: {
+    lookup_timeout: 'unknown',
+    matched: 'paid',
+    revoked: 'blocked',
+    mismatch: 'review',
+  },
+  blocked: { matched: 'review' },
+  paid: { claim: 'working', revoked: 'review', missing: 'review' },
+  working: { stored: 'ready', uncertain: 'review' },
+  review: { refund_requested: 'refund_review' },
+}
+const advice = {
+  denied: 'Policy denied. Do not pay.',
+  allowed: 'Await external payment evidence.',
+  unknown: 'Recheck the same reference. Do not pay again.',
+  blocked: 'Stop. Authorization was withdrawn.',
+  paid: 'Merchant may claim work once.',
+  working: 'Check the worker. Never launch a second attempt.',
+  ready: 'Fetch the stored result without repeating work.',
+  review: 'Inspect merchant records before taking action.',
+  refund_review: 'Refund review requested. No money moved.',
+}
+function move(state, event) {
+  const next = transitions[state]?.[event]
+  if (typeof next !== 'string') throw new Error('invalid transition')
+  return next
+}
+
+const $ = (s) => document.querySelector(s)
+const scenarios = [
+  [
+    'Lost response',
+    'The merchant saved the result. The response never arrived.',
+    'matched claim stored lost recover',
+  ],
+  [
+    'Late settlement',
+    'The RPC timed out. Observe the same transaction once more.',
+    'timeout matched claim stored',
+  ],
+  [
+    'Worker offline',
+    'The transfer matched. No worker claimed the purchase.',
+    'matched missing refund_requested',
+  ],
+  [
+    'Crash after claim',
+    'The downstream service may have acted. Its outcome is unknown.',
+    'matched claim uncertain refund_requested',
+  ],
+  [
+    'Wrong recipient',
+    'The transaction succeeded but paid another address.',
+    'mismatch',
+  ],
+  [
+    'Revoked access',
+    'The operator withdrew permission before settlement arrived.',
+    'timeout revoked matched',
+  ],
+  [
+    'Over budget',
+    'The requested amount exceeds the configured per-purchase limit.',
+    'denied',
+  ],
+]
+const labels = {
+  allowed: 'Policy approved',
+  denied: 'Policy denied',
+  lookup_timeout: 'Lookup timed out',
+  observing: 'Reference recorded',
+  timeout: 'Lookup timed out',
+  matched: 'Transfer matched',
+  claim: 'Worker admitted',
+  stored: 'Result recorded',
+  lost: 'Response dropped',
+  recover: 'Result recovered',
+  uncertain: 'Worker outcome unknown',
+  mismatch: 'Transfer mismatch',
+  revoked: 'Policy revoked',
+  missing: 'Delivery missing',
+  refund_requested: 'Refund review opened',
+}
+const actions = {
+  timeout: 'Time out lookup',
+  matched: 'Match transfer',
+  claim: 'Claim work',
+  stored: 'Save result',
+  lost: 'Drop response',
+  recover: 'Recover result',
+  uncertain: 'Crash worker',
+  mismatch: 'Check recipient',
+  revoked: 'Revoke access',
+  missing: 'Flag missing work',
+  refund_requested: 'Request review',
+}
+let selected = 0,
+  index = 0,
+  rows = [],
+  local = false,
+  report
+function simulation() {
+  const [title, detail, sequence] = scenarios[selected]
+  const events = sequence.split(' ')
+  let state = events[0] === 'denied' ? 'denied' : 'allowed'
+  const history = [{ event: state }]
+  for (const event of events.slice(0, index)) {
+    if (event === 'denied') continue
+    if (!['lost', 'recover'].includes(event)) state = move(state, event)
+    history.push({ event })
+  }
+  return {
+    source: 'synthetic',
+    id: 'LAB-0' + (selected + 1),
+    title,
+    detail,
+    state,
+    history,
+    next:
+      history.at(-1).event === 'lost'
+        ? 'The client timed out. Check the saved result before retrying.'
+        : history.at(-1).event === 'recover'
+          ? 'Returned result R-17. One work admission.'
+          : advice[state],
+    upcoming: state === 'denied' ? undefined : events[index],
+    amount: state === 'denied' ? '10001' : '10000',
+    chain: 42431,
+  }
+}
+function node(tag, value) {
+  const el = document.createElement(tag)
+  el.textContent = value
+  return el
+}
+function render() {
+
+  $('#intro').hidden = local
+  $('.proof').hidden = local
+  $('#lab').setAttribute('aria-pressed', String(!local))
+  $('#ops').setAttribute('aria-pressed', String(local))
+  $('#kind').textContent = local ? 'RECENT CASES' : 'SYNTHETIC CASES'
+  const items = local
+    ? rows.map((c) => c.id.slice(0, 8) + ' · ' + c.state)
+    : scenarios.map((s) => s[0])
+  const previousScroll = $('#cases').scrollLeft
+  $('#cases').replaceChildren(
+    ...items.map((name, i) => {
+      const b = node('button', name)
+      b.setAttribute('aria-pressed', String(selected === i))
+      b.onclick = () => {
+        selected = i
+        index = 0
+        render()
+      }
+      return b
+    }),
+  )
+  $('#cases').scrollLeft = previousScroll
+  const c = local ? rows[selected] : simulation()
+  report = c
+  $('article').hidden = $('.history').hidden = !c
+  if (!c) return
+  $('#ref').textContent = local ? c.id : c.id + ' / ' + c.amount + ' BASE UNITS'
+  $('#title').textContent = c.title || 'Merchant record'
+  $('#detail').textContent =
+    c.detail || 'Read-only snapshot. Reload to see new evidence.'
+  $('#badge').textContent = c.state
+  $('#next').textContent = c.next
+  $('#track').replaceChildren(
+    ...['allowed', 'matched', 'claim', 'stored'].map((e, i) => {
+      const done = c.history.some((h) => h.event === e)
+      const el = node(
+        'div',
+        (done ? '✓ ' : '') + ['Policy', 'Payment', 'Work', 'Result'][i],
+      )
+      if (done) el.className = 'done'
+      return el
+    }),
+  )
+  $('ol').replaceChildren(
+    ...c.history.map((h) =>
+      node(
+        'li',
+        (labels[h.event] || h.event) +
+          (h.at ? ' · ' + new Date(h.at).toISOString() : ''),
+      ),
+    ),
+  )
+  $('#note').textContent = local
+    ? 'Reader view excludes references, credentials and result IDs.'
+    : 'Synthetic only. No wallet or RPC. A receipt cannot tell you whether the work ran.'
+  $('#step').hidden = local
+  $('#step').textContent = c.upcoming ? actions[c.upcoming] : 'Replay'
+  $('#reset').hidden = local
+}
+$('#step').onclick = () => {
+  index = report.upcoming ? index + 1 : 0
+  render()
+}
+$('#reset').onclick = () => {
+  index = 0
+  render()
+}
+$('#export').onclick = () => {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }),
+  )
+  a.download = report.id + '.json'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}
+let generation = 0
+function switchMode(value) {
+  generation++
+  local = value
+  rows = []
+  selected = index = 0
+
+  render()
+}
+$('#lab').onclick = () => switchMode(false)
+
+render()</script>
+  </body>
+</html>
