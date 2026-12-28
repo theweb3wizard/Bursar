@@ -9,7 +9,10 @@
   "engines": {
     "node": ">=24"
   },
-  "exports": "./client.js",
+  "exports": {
+    ".": "./client.js",
+    "./x402": "./x402.js"
+  },
   "bin": {
     "bursar-recovery": "./cli.js"
   },
@@ -24,13 +27,32 @@
     "public",
     "*.md",
     "server.json",
-    "LICENSE"
+    "LICENSE",
+    "!moderato.js",
+    "bursar-lab.html"
   ],
   "mcpName": "io.github.theweb3wizard/bursar",
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
+    "@x402/core": "2.35.0",
+    "@x402/evm": "2.35.0",
+    "@x402/extensions": "2.35.0",
     "mppx": "0.24.3",
     "viem": "2.58.15",
     "zod": "4.6.7"
-  }
+  },
+  "homepage": "https://bursar-lab.the-web3-wiz-1360.chatgpt.site/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/theweb3wizard/Bursar.git",
+    "directory": "recovery"
+  },
+  "keywords": [
+    "agent-payments",
+    "mpp",
+    "tempo",
+    "x402",
+    "mcp",
+    "reconciliation"
+  ]
 }

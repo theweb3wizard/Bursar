@@ -10,6 +10,8 @@ Bursar is a local JavaScript service for purchase reconciliation and result reco
 
 ## Try a failure in one minute
 
+[Open the public Lab](https://bursar-lab.the-web3-wiz-1360.chatgpt.site/) to try all seven scenarios with no installation or wallet. For the separate paid experiment, see [how I dropped a response after a real Moderato transfer](CASE.md).
+
 For the browser demo alone, [download the standalone HTML](bursar-lab.html) using **Download raw file** and open it locally. No installation is necessary.
 
 For the SDK, use Node 24.24 or a compatible Node 24 release with built-in SQLite. Start in the repository root.
@@ -101,7 +103,14 @@ node cli.js mcp
 
 For an MCP client configure stdio with command `node`, arguments `["/absolute/path/to/recovery/cli.js", "mcp"]` and the reader token in its private environment. Call `purchase_status` with `{}` or `{"id":"<case UUID>"}`. The tool can only read status, timestamps and suggested actions. It cannot admit work or move funds.
 
+## Protocol examples
+
+- **Tempo / MPP**. Run `node moderato.js` in this source checkout for a local 402 preflight only. The [live experiment](moderato.js) is excluded from the npm tarball. Passing `--testnet` explicitly requests free faucet funds and signs a new testnet payment. Read the [safety notes and measurements](CASE.md) before doing that. The local service never loads this script.
+- **x402 v2**. Run `node --test test/x402.js` to exercise the [identifier adapter](x402.js) with the official exact EVM client and resource server. It returns only an authorization correlation result. No chain settlement, work admission or wallet integration is implied. The test uses disposable local credentials, synthetic contract reads and a local chain ID.
+
 ## Verify the evidence
+
+- `node mpp-proof.js` checks the payment event from the lost-response run over public RPC without a wallet. This cannot reconstruct the merchant's work history.
 
 - `npm test` runs offline tests, including an actual stdio MCP client and service on port 4317. Stop the local service first.
 - `python test/ui.py` runs optional browser checks with Python Playwright and Chromium. Set `CHROMIUM` for a custom executable.

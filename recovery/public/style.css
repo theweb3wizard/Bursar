@@ -230,3 +230,47 @@ footer a {
     padding: 10px;
   }
 }
+.proof:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 8%;
+  align-items: center;
+  margin-top: 3rem;
+  padding: 2.2rem 0;
+  border-block: 1px solid var(--line);
+}
+.proof h2 {
+  margin-top: 0.4rem;
+}
+.proof dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 1rem;
+  color: var(--ink);
+}
+.proof dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+}
+.history li,
+#track div {
+  font-size: 0.875rem;
+}
+@media (max-width: 650px) {
+  .proof:not([hidden]) {
+    display: block;
+  }
+  .proof dl {
+    margin-top: 2rem;
+  }
+  #intro {
+    margin: 1.5rem 0 0;
+  }
+  #intro p {
+    margin-bottom: 0.5rem;
+  }
+  #cases {
+    padding-bottom: 0.4rem;
+  }
+}

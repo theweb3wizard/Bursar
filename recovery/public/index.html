@@ -21,11 +21,11 @@
     </header>
     <main>
       <section id="intro">
-        <small>BURSAR / PURCHASE RELIABILITY</small>
+        <small>AI AGENT PAYMENTS / INTERACTIVE LAB</small>
         <h1>Paid. Then the connection dropped.</h1>
         <p>
-          Would your agent pay again? Break the handoff and inspect what the
-          merchant can actually recover.
+          Pick a failure, step through the evidence and decide whether it’s safe
+          to return the result. All seven scenarios run in this browser.
         </p>
       </section>
       <form hidden>
@@ -53,8 +53,8 @@
             <h3 id="next"></h3>
           </div>
           <div class="row">
-            <button id="step">Advance →</button><button id="reset">Reset</button
-            ><button id="export">Save report ↓</button>
+            <button id="step">Advance</button><button id="reset">Reset</button
+            ><button id="export">Save report</button>
           </div>
         </article>
         <section class="history">
@@ -63,6 +63,33 @@
           <p id="note"></p>
         </section>
       </div>
+      <section class="proof">
+        <div>
+          <small>SEPARATE TESTNET EXPERIMENT</small>
+          <h2>One report. Two retries.</h2>
+          <p>
+            In a separate run, a disposable wallet paid for a small calculation
+            on Tempo Moderato. We closed the connection after saving the result,
+            restarted Bursar and retried twice with the same MPP credential.
+          </p>
+          <a href="https://github.com/theweb3wizard/Bursar/pull/9"
+            >Read the experiment</a
+          >
+          ·
+          <a
+            href="https://explore.testnet.tempo.xyz/tx/0xb20f0870f918ac5c618d12a085bfd5b0eabd15e103458033db54fb9b6f8dd070"
+            >Inspect transfer</a
+          >
+        </div>
+        <dl>
+          <dt>Work executions</dt>
+          <dd>1</dd>
+          <dt>Extra debit on retry</dt>
+          <dd>0</dd>
+          <dt>Retry responses</dt>
+          <dd>200 / 402</dd>
+        </dl>
+      </section>
       <footer>
         Built by
         <a href="https://www.theweb3wizard.xyz/">Khalid | The Web3 Wizard</a> ·

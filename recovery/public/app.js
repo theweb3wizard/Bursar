@@ -108,12 +108,14 @@ function node(tag, value) {
 function render() {
   $('form').hidden = !local
   $('#intro').hidden = local
+  $('.proof').hidden = local
   $('#lab').setAttribute('aria-pressed', String(!local))
   $('#ops').setAttribute('aria-pressed', String(local))
   $('#kind').textContent = local ? 'RECENT CASES' : 'SYNTHETIC CASES'
   const items = local
     ? rows.map((c) => c.id.slice(0, 8) + ' · ' + c.state)
     : scenarios.map((s) => s[0])
+  const previousScroll = $('#cases').scrollLeft
   $('#cases').replaceChildren(
     ...items.map((name, i) => {
       const b = node('button', name)
@@ -126,6 +128,7 @@ function render() {
       return b
     }),
   )
+  $('#cases').scrollLeft = previousScroll
   const c = local ? rows[selected] : simulation()
   report = c
   $('article').hidden = $('.history').hidden = !c
@@ -160,7 +163,7 @@ function render() {
     ? 'Reader view excludes references, credentials and result IDs.'
     : 'Synthetic only. No wallet or RPC. A receipt cannot tell you whether the work ran.'
   $('#step').hidden = local
-  $('#step').textContent = c.upcoming ? actions[c.upcoming] + ' →' : 'Replay'
+  $('#step').textContent = c.upcoming ? actions[c.upcoming] : 'Replay'
   $('#reset').hidden = local
 }
 $('#step').onclick = () => {
