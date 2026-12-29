@@ -1,4 +1,4 @@
-# Bursar Recovery | Did the merchant finish the work?
+# Bursar Recovery by The Web3 Wizard | Did the merchant finish the work?
 
 An agent requests a report. The merchant saves it and sends a response. Somewhere between those two machines, the connection drops. The buyer sees a timeout and the seller sees a completed order.
 
@@ -14,10 +14,10 @@ Bursar is a local JavaScript service for purchase reconciliation and result reco
 
 For the browser demo alone, [download the standalone HTML](bursar-lab.html) using **Download raw file** and open it locally. No installation is necessary.
 
-Use Node 24.24 or a compatible Node 24 release with built-in SQLite. Start in a new directory. If you already have the review branch checked out, start at `cd recovery` from the repository root.
+Use Node 24.24 or a compatible Node 24 release with built-in SQLite. Start in a new directory. If you already have a current checkout of `main`, start at `cd recovery` from the repository root.
 
 ```sh
-git clone --branch feature/purchase-recovery --single-branch https://github.com/theweb3wizard/Bursar.git
+git clone https://github.com/theweb3wizard/Bursar.git
 cd Bursar
 cd recovery
 npm ci --ignore-scripts

@@ -1,4 +1,4 @@
-# Bursar | AI agent payment reconciliation and result recovery
+# Bursar Recovery by The Web3 Wizard | AI agent payment reconciliation and result recovery
 
 Your agent paid for a report. The API timed out. You can see the transfer in your wallet, but you still don't have the report. Do you pay again?
 
@@ -26,7 +26,7 @@ Now try **Crash after claim**. The buyer sees the same timeout. This time a work
 Use Node.js 24 with built-in SQLite. Start in an empty directory and leave port 4317 free for the tests. After installation, these steps need no wallet, RPC or API key.
 
 ```sh
-git clone --branch feature/purchase-recovery --single-branch https://github.com/theweb3wizard/Bursar.git
+git clone https://github.com/theweb3wizard/Bursar.git
 cd Bursar/recovery
 npm ci --ignore-scripts
 npm run demo
