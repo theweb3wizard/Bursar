@@ -1,19 +1,40 @@
-# Bursar — llms.txt
+# Bursar Recovery by The Web3 Wizard
 
-Bursar: invoicing + receivables for AI-agent commerce on Tempo (Colosseum World's Fair, Tempo track).
+> Recover an AI agent's already-paid API result after a timeout. A merchant-side JavaScript and SQLite developer preview for payment reconciliation, work admission, and saved-result retrieval.
 
-## Contracts (Tempo Moderato testnet, chain 42431)
+- [No-wallet interactive Lab](https://bursar-lab.the-web3-wiz-1360.chatgpt.site/): seven synthetic failures; no account, wallet or payment needed.
+- [Recovery case study](https://github.com/theweb3wizard/Bursar/blob/main/recovery/CASE.md): measured Tempo Moderato MPP experiment and separate local x402 settlement.
+- [Recovery integration guide](https://github.com/theweb3wizard/Bursar/blob/main/recovery/README.md): local SDK, HTTP API, operator console and read-only MCP.
+- [Project and limitations](https://github.com/theweb3wizard/Bursar): default-branch docs.
+- Built by [Khalid Murtala Abdullahi, The Web3 Wizard](https://www.theweb3wizard.xyz/).
+
+## What to do after a paid API times out
+
+1. If payment status is unknown, recheck the original reference rather than pay again.
+2. If payment matches and the work is unclaimed, admit one worker for the original purchase.
+3. If a worker claimed the work but completion is uncertain, stop automatic work retries and investigate downstream effects.
+4. If the merchant saved the output, authenticate access and retrieve the original bytes; flag missing or altered bytes for review.
+
+## Evidence and boundaries
+
+In a controlled Tempo testnet MPP experiment, the merchant received 10,000 test pathUSD base units. After intentionally losing the response and restarting components, two concurrent retries using the original credential returned HTTP 200 and 402, with one worker execution, matching saved-result digest, and zero additional buyer debit. The same process retained the buyer credential and server secret. This was not a full-machine reboot or production guarantee. Official x402 settlement was tested separately on a local Anvil chain; public-chain x402 settlement and x402 result recovery remain unverified. Bursar cannot prevent an independent wallet from paying twice or reverse external effects.
+
+## Legacy invoice and receivables system
+
+The original Tempo invoicing prototype remains available. The following endpoints and contracts describe that legacy system, not Recovery's API. See the [archived invoice tutorial](https://github.com/theweb3wizard/Bursar/blob/366426fad652da74ca9778af0d42202348da9d26/README.md) for context.
+
+### Contracts (Tempo Moderato testnet, chain 42431)
 - Registry v2 `0xC3FA070c45F1bDbA8871171F5c950f8C89c0fce1`: `createInvoiceWithId(bytes32,buyer,token,amount)`, `markPaid(bytes32,txHash)`, `getInvoice(bytes32)`. Verified on contracts.tempo.xyz. Non-custodial: never holds funds.
 - Registry v1 `0xe138ED601fb64181cF38987a13bfbC94Fcf51066` (superseded).
 - Test pathUSD `0x20c0000000000000000000000000000000000000` (6 decimals). Faucet: `tempo_fundAddress` RPC.
 - Key primitive: TIP-20 `transferWithMemo(to, amount, memo: bytes32)` emits `TransferWithMemo(from,to,value,memo)` (memo indexed) — the join key for all reconciliation.
 
-## Live endpoints
+### Legacy endpoints
 - Merchant: `GET /api/price` → 402 challenge | retry with receipt → 200 data.
 - Books: `GET /api/invoices` (chain-derived). Export: `GET /api/export` (auditor view key).
 - Dashboard + threat model + integration guide in repo: `dashboard/`, `docs/THREAT_MODEL.md`, `docs/INTEGRATE.md`.
 
-## Docs
+### Tempo references
 - https://docs.tempo.xyz/llms.txt (Tempo developer index)
 - https://tempo.xyz/developers/docs/guide/machine-payments/ (MPP charge + session)
 - https://tempo.xyz/developers/docs/guide/payments/transfer-memos (bytes32 memos)
